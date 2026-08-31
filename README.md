@@ -1,10 +1,9 @@
 # Workshoply
 
 ## Live Demo
-https://your-vercel-link.vercel.app
+https://workshoply-five.vercel.app/
 
-A paid workshop registration platform built with Next.js...
-
+A paid workshop registration platform built with Next.js, Auth.js, PostgreSQL/Prisma, Stripe Checkout, and SMTP email.
 ## Included flows
 
 - Google and GitHub OAuth sign-in; passwords are never collected.
