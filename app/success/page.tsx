@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function SuccessPage() { return <main className="success"><div className="check">✓</div><p className="eyebrow">YOU’RE ALL SET</p><h1>Your spot is reserved.</h1><p>Your payment was received. We’ve sent a confirmation email with the workshop details and will be in touch before the session.</p><Link className="button primary" href="/">Back to Workshoply</Link></main>; }
