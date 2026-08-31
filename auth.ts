@@ -7,22 +7,53 @@ import { prisma } from "@/lib/prisma";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
-  providers: [Google, GitHub],
+
+  // Required for Vercel production deployment
+  trustHost: true,
+
+  providers: [
+    Google({
+      clientId: process.env.AUTH_GOOGLE_ID!,
+      clientSecret: process.env.AUTH_GOOGLE_SECRET!,
+    }),
+
+    GitHub({
+      clientId: process.env.AUTH_GITHUB_ID!,
+      clientSecret: process.env.AUTH_GITHUB_SECRET!,
+    }),
+  ],
+
   callbacks: {
     async session({ session, user }) {
-      const databaseUser = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } });
+      const databaseUser = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { role: true },
+      });
+
       if (session.user) {
         session.user.id = user.id;
         session.user.role = databaseUser?.role ?? Role.USER;
       }
+
       return session;
     },
+
     async signIn({ user }) {
-      const adminEmails = (process.env.ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase());
+      const adminEmails = (process.env.ADMIN_EMAILS || "")
+        .split(",")
+        .map((email) => email.trim().toLowerCase());
+
       if (user.email && adminEmails.includes(user.email.toLowerCase())) {
-        await prisma.user.update({ where: { id: user.id }, data: { role: Role.ADMIN } });
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { role: Role.ADMIN },
+        });
       }
+
       return true;
     },
   },
+
+  // Add your Auth secret explicitly
+  secret: process.env.AUTH_SECRET,
 });
