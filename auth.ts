@@ -32,7 +32,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           select: { role: true },
         });
         session.user.id = user.id;
-        session.user.role = databaseUser?.role ?? Role.USER;
+        session.user.role = databaseUser?.role === Role.ADMIN ? Role.ADMIN : Role.USER;
       }
       return session;
     },
