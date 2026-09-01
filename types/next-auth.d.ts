@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import { Role } from "./roles";
 import "next-auth";
 import { DefaultSession } from "next-auth";
 

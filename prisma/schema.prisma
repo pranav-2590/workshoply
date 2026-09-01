@@ -3,19 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
-}
-
-enum Role {
-  USER
-  ADMIN
-}
-
-enum RegistrationStatus {
-  PENDING
-  PAID
-  CANCELLED
 }
 
 model User {
@@ -24,7 +13,7 @@ model User {
   email         String?        @unique
   emailVerified DateTime?
   image         String?
-  role          Role           @default(USER)
+  role          String         @default("USER")
   accounts      Account[]
   sessions      Session[]
   registrations Registration[]
@@ -37,12 +26,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([provider, providerAccountId])
@@ -64,16 +53,16 @@ model VerificationToken {
 }
 
 model Registration {
-  id                      String             @id @default(cuid())
+  id                      String    @id @default(cuid())
   userId                  String
   workshopSlug            String
   attendeeName            String
-  stripeCheckoutSessionId String?            @unique
-  stripePaymentIntentId   String?            @unique
-  status                  RegistrationStatus @default(PENDING)
+  stripeCheckoutSessionId String?   @unique
+  stripePaymentIntentId   String?   @unique
+  status                  String    @default("PENDING")
   confirmationSentAt      DateTime?
-  createdAt               DateTime           @default(now())
-  updatedAt               DateTime           @updatedAt
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([workshopSlug, status])
 }

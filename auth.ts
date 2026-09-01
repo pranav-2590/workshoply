@@ -3,7 +3,7 @@ import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
-import { Role } from "@prisma/client";
+import { Role } from "@/types/roles";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -26,20 +26,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
   callbacks: {
     async session({ session, user }) {
-      const databaseUser = await prisma.user.findUnique({
-        where: { id: user.id },
-        select: { role: true },
-      });
-
-      if (session.user) {
+      if (session.user && user?.id) {
+        const databaseUser = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { role: true },
+        });
         session.user.id = user.id;
         session.user.role = databaseUser?.role ?? Role.USER;
       }
-
       return session;
     },
 
-    async signIn() {
+    async signIn({ user }) {
+      if (user?.email && process.env.ADMIN_EMAILS) {
+        const adminEmails = process.env.ADMIN_EMAILS.split(",").map((e) => e.trim().toLowerCase());
+        if (adminEmails.includes(user.email.toLowerCase())) {
+          await prisma.user.updateMany({
+            where: { email: user.email },
+            data: { role: Role.ADMIN },
+          });
+        }
+      }
       return true;
     },
   },

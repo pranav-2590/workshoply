@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Role } from "@prisma/client";
+import { Role } from "@/types/roles";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
