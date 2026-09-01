@@ -29,10 +29,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user && user?.id) {
         const databaseUser = await prisma.user.findUnique({
           where: { id: user.id },
-          select: { role: true },
+          select: { role: true, email: true },
         });
+
+        const adminEmails = process.env.ADMIN_EMAILS
+          ? process.env.ADMIN_EMAILS.split(",").map((e) => e.trim().toLowerCase())
+          : [];
+        const isConfiguredAdmin =
+          databaseUser?.role === Role.ADMIN ||
+          (!!databaseUser?.email && adminEmails.includes(databaseUser.email.toLowerCase()));
+
+        if (isConfiguredAdmin && databaseUser?.role !== Role.ADMIN) {
+          await prisma.user.update({
+            where: { id: user.id },
+            data: { role: Role.ADMIN },
+          });
+        }
+
         session.user.id = user.id;
-        session.user.role = databaseUser?.role === Role.ADMIN ? Role.ADMIN : Role.USER;
+        session.user.role = isConfiguredAdmin ? Role.ADMIN : Role.USER;
       }
       return session;
     },
